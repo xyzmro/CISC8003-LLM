@@ -1,0 +1,92 @@
+# Phase 3 标定 V2：精确激发单卡 KV Cache Thrashing（D=28 长文档 × 0.38 VRAM × 200 请求 BurstGPT）
+suite_id: pilot_v2
+phase: 03_pilot_and_calibration
+research_question: RQ1-RQ3
+proxy_port: 18080
+
+workload_trace: /home/xyz/CISC8003/data/traces/pilot_v2_d28_long_qps10_burst.jsonl
+workload:
+  num_requests: 200
+  num_hot_docs: 28
+  cold_ratio: 0.20
+  skew_mode: uniform
+  zipf_alpha: 0.0
+  arrival_mode: burstgpt
+  mean_qps: 10.0
+  rag_max_tokens: 80
+  cold_max_tokens: 80
+  min_doc_chars: 7500
+  max_doc_chars: 11000
+  seed: 101
+
+slo:
+  ttft_sec: 1.5
+  tpot_sec: 0.05
+
+base_vllm:
+  model: google/gemma-3-4b-it
+  host: 127.0.0.1
+  port: 18001
+  dtype: bfloat16
+  max_model_len: 4096
+  gpu_memory_utilization: 0.38
+  max_num_seqs: 64
+  enable_prefix_caching: true
+  scheduling_policy: priority
+  attention_backend: TRITON_ATTN
+  is_multimodal_vlm: true
+
+runs:
+  - name: no_apc_fcfs
+    vllm_overrides:
+      enable_prefix_caching: false
+    scheduler:
+      policy: fcfs
+      max_in_flight: null
+      use_vllm_priority: false
+
+  - name: apc_fcfs
+    scheduler:
+      policy: fcfs
+      max_in_flight: null
+      use_vllm_priority: false
+
+  - name: apc_sjf
+    scheduler:
+      policy: sjf
+      max_in_flight: 6
+      use_vllm_priority: false
+
+  - name: apc_greedy_prefix
+    scheduler:
+      policy: greedy_prefix
+      max_in_flight: 6
+      shadow_capacity_blocks: 200
+      age_cap_sec: null
+      use_vllm_priority: true
+
+  - name: prefsched_static
+    scheduler:
+      policy: prefsched
+      max_in_flight: 6
+      shadow_capacity_blocks: 200
+      w_hit: 10.0
+      w_peer: 6.0
+      w_age: 2.0
+      age_cap_sec: 2.5
+      use_vllm_priority: true
+
+  - name: prefsched_adaptive
+    scheduler:
+      policy: prefsched
+      adaptive_admission: true
+      min_in_flight: 5
+      elastic_max_in_flight: 14
+      kv_low_watermark: 0.35
+      kv_high_watermark: 0.60
+      shadow_capacity_blocks: 200
+      w_hit: 10.0
+      w_peer: 6.0
+      w_age: 2.0
+      age_cap_sec: 2.5
+      use_vllm_priority: true

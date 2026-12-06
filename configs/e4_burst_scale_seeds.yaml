@@ -1,0 +1,183 @@
+suite_id: e4_burst_scale_seeds
+phase: 04_main_experiments
+research_question: RQ1-RQ3
+proxy_port: 18080
+workload:
+  num_requests: 240
+  num_hot_docs: 28
+  cold_ratio: 0.2
+  skew_mode: uniform
+  zipf_alpha: 0.0
+  arrival_mode: burstgpt
+  mean_qps: 16.0
+  rag_max_tokens: 80
+  cold_max_tokens: 80
+  min_doc_chars: 7500
+  max_doc_chars: 11000
+  seed: 101
+slo:
+  ttft_sec: 1.5
+  tpot_sec: 0.05
+base_vllm:
+  model: google/gemma-3-4b-it
+  host: 127.0.0.1
+  port: 18001
+  dtype: bfloat16
+  max_model_len: 4096
+  gpu_memory_utilization: 0.38
+  max_num_seqs: 64
+  enable_prefix_caching: true
+  scheduling_policy: priority
+  attention_backend: TRITON_ATTN
+  is_multimodal_vlm: true
+runs:
+- name: poisson_no_apc_fcfs
+  research_question: RQ1-RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e4_poisson_d28_qps16.jsonl
+  workload_overrides:
+    arrival_mode: poisson
+    mean_qps: 16.0
+  vllm_overrides:
+    enable_prefix_caching: false
+  scheduler:
+    policy: fcfs
+    max_in_flight: null
+    use_vllm_priority: false
+- name: poisson_apc_fcfs
+  research_question: RQ1-RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e4_poisson_d28_qps16.jsonl
+  workload_overrides:
+    arrival_mode: poisson
+    mean_qps: 16.0
+  vllm_overrides: &id001 {}
+  scheduler: &id002
+    policy: fcfs
+    max_in_flight: null
+    use_vllm_priority: false
+- name: poisson_apc_greedy_prefix
+  research_question: RQ1-RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e4_poisson_d28_qps16.jsonl
+  workload_overrides:
+    arrival_mode: poisson
+    mean_qps: 16.0
+  vllm_overrides: {}
+  scheduler:
+    policy: greedy_prefix
+    max_in_flight: 8
+    shadow_capacity_blocks: 240
+    age_cap_sec: null
+    use_vllm_priority: true
+- name: poisson_prefsched_adaptive
+  research_question: RQ1-RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e4_poisson_d28_qps16.jsonl
+  workload_overrides:
+    arrival_mode: poisson
+    mean_qps: 16.0
+  vllm_overrides: &id003 {}
+  scheduler: &id004
+    policy: prefsched
+    adaptive_admission: true
+    min_in_flight: 8
+    elastic_max_in_flight: 14
+    kv_low_watermark: 0.35
+    kv_high_watermark: 0.65
+    shadow_capacity_blocks: 240
+    w_hit: 10.0
+    w_peer: 6.0
+    w_age: 4.0
+    age_cap_sec: 2.0
+    promotion_stride: 4
+    use_vllm_priority: true
+- name: scale055_d48_no_apc_fcfs
+  research_question: RQ1-RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e4_scale_util055_d48_qps16.jsonl
+  workload_overrides:
+    num_hot_docs: 48
+    mean_qps: 16.0
+  vllm_overrides:
+    gpu_memory_utilization: 0.55
+    enable_prefix_caching: false
+  scheduler:
+    policy: fcfs
+    max_in_flight: null
+    use_vllm_priority: false
+- name: scale055_d48_apc_fcfs
+  research_question: RQ1-RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e4_scale_util055_d48_qps16.jsonl
+  workload_overrides:
+    num_hot_docs: 48
+    mean_qps: 16.0
+  vllm_overrides:
+    gpu_memory_utilization: 0.55
+  scheduler:
+    policy: fcfs
+    max_in_flight: null
+    use_vllm_priority: false
+- name: scale055_d48_apc_greedy_prefix
+  research_question: RQ1-RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e4_scale_util055_d48_qps16.jsonl
+  workload_overrides:
+    num_hot_docs: 48
+    mean_qps: 16.0
+  vllm_overrides:
+    gpu_memory_utilization: 0.55
+  scheduler:
+    policy: greedy_prefix
+    max_in_flight: 12
+    shadow_capacity_blocks: 620
+    age_cap_sec: null
+    use_vllm_priority: true
+- name: scale055_d48_prefsched_adaptive
+  research_question: RQ1-RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e4_scale_util055_d48_qps16.jsonl
+  workload_overrides:
+    num_hot_docs: 48
+    mean_qps: 16.0
+  vllm_overrides:
+    gpu_memory_utilization: 0.55
+  scheduler:
+    policy: prefsched
+    adaptive_admission: true
+    min_in_flight: 10
+    elastic_max_in_flight: 20
+    kv_low_watermark: 0.35
+    kv_high_watermark: 0.65
+    shadow_capacity_blocks: 620
+    w_hit: 10.0
+    w_peer: 6.0
+    w_age: 4.0
+    age_cap_sec: 2.0
+    promotion_stride: 4
+    use_vllm_priority: true
+- name: seed202_apc_fcfs
+  research_question: RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e4_d28_qps16_seed202.jsonl
+  workload_overrides:
+    seed: 202
+    mean_qps: 16.0
+  vllm_overrides: *id001
+  scheduler: *id002
+- name: seed202_prefsched_adaptive
+  research_question: RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e4_d28_qps16_seed202.jsonl
+  workload_overrides:
+    seed: 202
+    mean_qps: 16.0
+  vllm_overrides: *id003
+  scheduler: *id004
+- name: seed303_apc_fcfs
+  research_question: RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e4_d28_qps16_seed303.jsonl
+  workload_overrides:
+    seed: 303
+    mean_qps: 16.0
+  vllm_overrides: *id001
+  scheduler: *id002
+- name: seed303_prefsched_adaptive
+  research_question: RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e4_d28_qps16_seed303.jsonl
+  workload_overrides:
+    seed: 303
+    mean_qps: 16.0
+  vllm_overrides: *id003
+  scheduler: *id004

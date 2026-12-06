@@ -1,0 +1,77 @@
+# Phase 3 冒烟与标定套件：在受限 KV 容量 + BurstGPT 突发下对比 5 组调度策略
+suite_id: pilot_v1
+phase: 03_pilot_and_calibration
+research_question: RQ1-RQ2
+proxy_port: 18080
+
+workload_trace: /home/xyz/CISC8003/data/traces/pilot_v1_d32_qps6_burst.jsonl
+workload:
+  num_requests: 120
+  num_hot_docs: 32
+  cold_ratio: 0.25
+  skew_mode: zipf
+  zipf_alpha: 1.0
+  arrival_mode: burstgpt
+  mean_qps: 6.0
+  rag_max_tokens: 64
+  cold_max_tokens: 64
+  min_doc_chars: 3200
+  max_doc_chars: 6200
+  seed: 42
+
+slo:
+  ttft_sec: 1.5
+  tpot_sec: 0.05
+
+base_vllm:
+  model: google/gemma-3-4b-it
+  host: 127.0.0.1
+  port: 18001
+  dtype: bfloat16
+  max_model_len: 4096
+  gpu_memory_utilization: 0.45
+  max_num_seqs: 64
+  enable_prefix_caching: true
+  scheduling_policy: priority
+  attention_backend: TRITON_ATTN
+  is_multimodal_vlm: true
+
+runs:
+  - name: no_apc_fcfs
+    vllm_overrides:
+      enable_prefix_caching: false
+    scheduler:
+      policy: fcfs
+      max_in_flight: null
+      use_vllm_priority: false
+
+  - name: apc_fcfs
+    scheduler:
+      policy: fcfs
+      max_in_flight: null
+      use_vllm_priority: false
+
+  - name: apc_sjf
+    scheduler:
+      policy: sjf
+      max_in_flight: 10
+      use_vllm_priority: false
+
+  - name: apc_greedy_prefix
+    scheduler:
+      policy: greedy_prefix
+      max_in_flight: 10
+      shadow_capacity_blocks: 350
+      age_cap_sec: null
+      use_vllm_priority: true
+
+  - name: prefsched
+    scheduler:
+      policy: prefsched
+      max_in_flight: 10
+      shadow_capacity_blocks: 350
+      w_hit: 10.0
+      w_peer: 4.0
+      w_age: 2.0
+      age_cap_sec: 3.0
+      use_vllm_priority: true

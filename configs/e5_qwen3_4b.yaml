@@ -1,0 +1,114 @@
+# Phase 4 E5：跨模型架构对照 — Qwen/Qwen3-4B (标准全注意力 GQA, 4B) vs Gemma-3-4B (混合滑窗)
+suite_id: e5_qwen3_4b
+phase: 04_main_experiments
+research_question: RQ1-RQ3
+proxy_port: 18080
+
+workload:
+  num_requests: 240
+  num_hot_docs: 28
+  cold_ratio: 0.20
+  skew_mode: uniform
+  zipf_alpha: 0.0
+  arrival_mode: burstgpt
+  mean_qps: 16.0
+  rag_max_tokens: 80
+  cold_max_tokens: 80
+  min_doc_chars: 7500
+  max_doc_chars: 11000
+  seed: 101
+
+slo:
+  ttft_sec: 1.5
+  tpot_sec: 0.05
+
+base_vllm:
+  model: Qwen/Qwen3-4B
+  host: 127.0.0.1
+  port: 18001
+  dtype: bfloat16
+  max_model_len: 4096
+  gpu_memory_utilization: 0.36
+  max_num_seqs: 64
+  enable_prefix_caching: true
+  scheduling_policy: priority
+  attention_backend: TRITON_ATTN
+  is_multimodal_vlm: false
+
+runs:
+  - name: qwen_qps12_apc_fcfs
+    workload_trace: /home/xyz/CISC8003/data/traces/e5_qwen_d28_qps12_burst.jsonl
+    workload_overrides:
+      mean_qps: 12.0
+    scheduler:
+      policy: fcfs
+      max_in_flight: null
+      use_vllm_priority: false
+
+  - name: qwen_qps12_prefsched_adaptive
+    workload_trace: /home/xyz/CISC8003/data/traces/e5_qwen_d28_qps12_burst.jsonl
+    workload_overrides:
+      mean_qps: 12.0
+    scheduler:
+      policy: prefsched
+      adaptive_admission: true
+      min_in_flight: 8
+      elastic_max_in_flight: 14
+      kv_low_watermark: 0.35
+      kv_high_watermark: 0.65
+      shadow_capacity_blocks: 250
+      w_hit: 10.0
+      w_peer: 6.0
+      w_age: 4.0
+      age_cap_sec: 2.0
+      promotion_stride: 4
+      use_vllm_priority: true
+
+  - name: qwen_qps16_no_apc_fcfs
+    workload_trace: /home/xyz/CISC8003/data/traces/e1_d28_qps16_burst.jsonl
+    vllm_overrides:
+      enable_prefix_caching: false
+    scheduler:
+      policy: fcfs
+      max_in_flight: null
+      use_vllm_priority: false
+
+  - name: qwen_qps16_apc_fcfs
+    workload_trace: /home/xyz/CISC8003/data/traces/e1_d28_qps16_burst.jsonl
+    scheduler:
+      policy: fcfs
+      max_in_flight: null
+      use_vllm_priority: false
+
+  - name: qwen_qps16_apc_sjf
+    workload_trace: /home/xyz/CISC8003/data/traces/e1_d28_qps16_burst.jsonl
+    scheduler:
+      policy: sjf
+      max_in_flight: 8
+      use_vllm_priority: false
+
+  - name: qwen_qps16_apc_greedy_prefix
+    workload_trace: /home/xyz/CISC8003/data/traces/e1_d28_qps16_burst.jsonl
+    scheduler:
+      policy: greedy_prefix
+      max_in_flight: 8
+      shadow_capacity_blocks: 250
+      age_cap_sec: null
+      use_vllm_priority: true
+
+  - name: qwen_qps16_prefsched_adaptive
+    workload_trace: /home/xyz/CISC8003/data/traces/e1_d28_qps16_burst.jsonl
+    scheduler:
+      policy: prefsched
+      adaptive_admission: true
+      min_in_flight: 8
+      elastic_max_in_flight: 14
+      kv_low_watermark: 0.35
+      kv_high_watermark: 0.65
+      shadow_capacity_blocks: 250
+      w_hit: 10.0
+      w_peer: 6.0
+      w_age: 4.0
+      age_cap_sec: 2.0
+      promotion_stride: 4
+      use_vllm_priority: true

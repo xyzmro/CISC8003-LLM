@@ -1,0 +1,32 @@
+# CISC8003 Phase 1 路径与资源总控配置（单一事实来源）
+project_root: /home/xyz/CISC8003
+conda_env: cisc8003
+python_bin: /home/xyz/anaconda3/envs/cisc8003/bin/python
+
+# 注意：宿主机 Shell 默认设置了 HF_HOME=/home/xyz/vlm_moda/models/hf_cache，
+# 本项目显式指向已缓存 gemma-3-4b-it 与 hotpot_qa 的目录，避免重复下载。
+hf_home: /home/xyz/.cache/huggingface
+hf_hub_cache: /home/xyz/.cache/huggingface/hub
+
+models:
+  primary_hybrid_swa: google/gemma-3-4b-it      # 已本地缓存 (8.1 GB)
+  secondary_standard_gqa: Qwen/Qwen3-8B        # 跨架构对比模型 (~15-16 GB)
+
+datasets:
+  hotpot_qa:
+    hf_id: hotpot_qa
+    config: distractor
+    local_dir: /home/xyz/CISC8003/data/hotpot_qa
+  sharegpt_v3:
+    hf_id: anon8231489123/ShareGPT_Vicuna_unfiltered
+    filename: ShareGPT_V3_unfiltered_cleaned_split.json
+    local_dir: /home/xyz/CISC8003/data/sharegpt
+  burstgpt:
+    hf_id: lzzmm/BurstGPT
+    local_dir: /home/xyz/CISC8003/data/burstgpt
+
+artifacts:
+  configs_dir: /home/xyz/CISC8003/configs
+  results_dir: /home/xyz/CISC8003/results
+  docs_dir: /home/xyz/CISC8003/docs
+  latex_dir: /home/xyz/CISC8003/CISC8003_Report_LaTeX

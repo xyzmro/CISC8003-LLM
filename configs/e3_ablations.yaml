@@ -1,0 +1,225 @@
+suite_id: e3_ablations
+phase: 04_main_experiments
+research_question: RQ2-RQ3
+proxy_port: 18080
+workload:
+  num_requests: 240
+  num_hot_docs: 28
+  cold_ratio: 0.2
+  skew_mode: uniform
+  zipf_alpha: 0.0
+  arrival_mode: burstgpt
+  mean_qps: 16.0
+  rag_max_tokens: 80
+  cold_max_tokens: 80
+  min_doc_chars: 7500
+  max_doc_chars: 11000
+  seed: 101
+slo:
+  ttft_sec: 1.5
+  tpot_sec: 0.05
+base_vllm:
+  model: google/gemma-3-4b-it
+  host: 127.0.0.1
+  port: 18001
+  dtype: bfloat16
+  max_model_len: 4096
+  gpu_memory_utilization: 0.38
+  max_num_seqs: 64
+  enable_prefix_caching: true
+  scheduling_policy: priority
+  attention_backend: TRITON_ATTN
+  is_multimodal_vlm: true
+runs:
+- name: agecap_0p75
+  research_question: RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e1_d28_qps16_burst.jsonl
+  vllm_overrides: {}
+  scheduler:
+    policy: prefsched
+    adaptive_admission: true
+    min_in_flight: 8
+    elastic_max_in_flight: 14
+    kv_low_watermark: 0.35
+    kv_high_watermark: 0.65
+    shadow_capacity_blocks: 240
+    w_hit: 10.0
+    w_peer: 6.0
+    w_age: 4.0
+    age_cap_sec: 0.75
+    promotion_stride: 4
+    use_vllm_priority: true
+- name: agecap_1p5
+  research_question: RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e1_d28_qps16_burst.jsonl
+  vllm_overrides: {}
+  scheduler:
+    policy: prefsched
+    adaptive_admission: true
+    min_in_flight: 8
+    elastic_max_in_flight: 14
+    kv_low_watermark: 0.35
+    kv_high_watermark: 0.65
+    shadow_capacity_blocks: 240
+    w_hit: 10.0
+    w_peer: 6.0
+    w_age: 4.0
+    age_cap_sec: 1.5
+    promotion_stride: 4
+    use_vllm_priority: true
+- name: agecap_2p0
+  research_question: RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e1_d28_qps16_burst.jsonl
+  vllm_overrides: {}
+  scheduler:
+    policy: prefsched
+    adaptive_admission: true
+    min_in_flight: 8
+    elastic_max_in_flight: 14
+    kv_low_watermark: 0.35
+    kv_high_watermark: 0.65
+    shadow_capacity_blocks: 240
+    w_hit: 10.0
+    w_peer: 6.0
+    w_age: 4.0
+    age_cap_sec: 2.0
+    promotion_stride: 4
+    use_vllm_priority: true
+- name: agecap_4p0
+  research_question: RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e1_d28_qps16_burst.jsonl
+  vllm_overrides: {}
+  scheduler:
+    policy: prefsched
+    adaptive_admission: true
+    min_in_flight: 8
+    elastic_max_in_flight: 14
+    kv_low_watermark: 0.35
+    kv_high_watermark: 0.65
+    shadow_capacity_blocks: 240
+    w_hit: 10.0
+    w_peer: 6.0
+    w_age: 4.0
+    age_cap_sec: 4.0
+    promotion_stride: 4
+    use_vllm_priority: true
+- name: agecap_inf
+  research_question: RQ2
+  workload_trace: /home/xyz/CISC8003/data/traces/e1_d28_qps16_burst.jsonl
+  vllm_overrides: {}
+  scheduler:
+    policy: prefsched
+    adaptive_admission: true
+    min_in_flight: 8
+    elastic_max_in_flight: 14
+    kv_low_watermark: 0.35
+    kv_high_watermark: 0.65
+    shadow_capacity_blocks: 240
+    w_hit: 10.0
+    w_peer: 6.0
+    w_age: 4.0
+    age_cap_sec: null
+    promotion_stride: 4
+    use_vllm_priority: true
+- name: static_w6_age2
+  research_question: RQ2-RQ3
+  workload_trace: /home/xyz/CISC8003/data/traces/e1_d28_qps16_burst.jsonl
+  vllm_overrides: {}
+  scheduler:
+    policy: prefsched
+    adaptive_admission: false
+    max_in_flight: 6
+    shadow_capacity_blocks: 240
+    w_hit: 10.0
+    w_peer: 6.0
+    w_age: 2.0
+    age_cap_sec: 2.0
+    use_vllm_priority: true
+- name: static_w8_age2
+  research_question: RQ2-RQ3
+  workload_trace: /home/xyz/CISC8003/data/traces/e1_d28_qps16_burst.jsonl
+  vllm_overrides: {}
+  scheduler:
+    policy: prefsched
+    adaptive_admission: false
+    max_in_flight: 8
+    shadow_capacity_blocks: 240
+    w_hit: 10.0
+    w_peer: 6.0
+    w_age: 2.0
+    age_cap_sec: 2.0
+    use_vllm_priority: true
+- name: static_w12_age2
+  research_question: RQ2-RQ3
+  workload_trace: /home/xyz/CISC8003/data/traces/e1_d28_qps16_burst.jsonl
+  vllm_overrides: {}
+  scheduler:
+    policy: prefsched
+    adaptive_admission: false
+    max_in_flight: 12
+    shadow_capacity_blocks: 240
+    w_hit: 10.0
+    w_peer: 6.0
+    w_age: 2.0
+    age_cap_sec: 2.0
+    use_vllm_priority: true
+- name: static_w16_age2
+  research_question: RQ2-RQ3
+  workload_trace: /home/xyz/CISC8003/data/traces/e1_d28_qps16_burst.jsonl
+  vllm_overrides: {}
+  scheduler:
+    policy: prefsched
+    adaptive_admission: false
+    max_in_flight: 16
+    shadow_capacity_blocks: 240
+    w_hit: 10.0
+    w_peer: 6.0
+    w_age: 2.0
+    age_cap_sec: 2.0
+    use_vllm_priority: true
+- name: zeroshar_apc_fcfs
+  research_question: RQ3
+  workload_trace: /home/xyz/CISC8003/data/traces/e3_cold100_qps16.jsonl
+  workload_overrides:
+    num_hot_docs: 4
+    cold_ratio: 1.0
+  vllm_overrides: {}
+  scheduler:
+    policy: fcfs
+    max_in_flight: null
+    use_vllm_priority: false
+- name: zeroshar_static_w8
+  research_question: RQ3
+  workload_trace: /home/xyz/CISC8003/data/traces/e3_cold100_qps16.jsonl
+  workload_overrides:
+    num_hot_docs: 4
+    cold_ratio: 1.0
+  vllm_overrides: {}
+  scheduler:
+    policy: prefsched
+    adaptive_admission: false
+    max_in_flight: 8
+    shadow_capacity_blocks: 240
+    age_cap_sec: 2.0
+    use_vllm_priority: true
+- name: zeroshar_prefsched_adaptive
+  research_question: RQ3
+  workload_trace: /home/xyz/CISC8003/data/traces/e3_cold100_qps16.jsonl
+  workload_overrides:
+    num_hot_docs: 4
+    cold_ratio: 1.0
+  vllm_overrides: {}
+  scheduler:
+    policy: prefsched
+    adaptive_admission: true
+    min_in_flight: 8
+    elastic_max_in_flight: 14
+    kv_low_watermark: 0.35
+    kv_high_watermark: 0.65
+    shadow_capacity_blocks: 240
+    w_hit: 10.0
+    w_peer: 6.0
+    w_age: 4.0
+    age_cap_sec: 2.0
+    promotion_stride: 4
+    use_vllm_priority: true
