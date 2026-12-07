@@ -1,5 +1,3 @@
-"""Phase 1 数据集与模型准备脚本（复用本地缓存 + 下载 A1 负载数据）。"""
-
 from __future__ import annotations
 
 import argparse

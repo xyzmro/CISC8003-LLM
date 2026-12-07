@@ -1,4 +1,3 @@
-# Phase 3 标定 V2：精确激发单卡 KV Cache Thrashing（D=28 长文档 × 0.38 VRAM × 200 请求 BurstGPT）
 suite_id: pilot_v2
 phase: 03_pilot_and_calibration
 research_question: RQ1-RQ3

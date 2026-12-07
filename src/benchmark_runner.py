@@ -1,5 +1,3 @@
-"""端到端基准测试运行器：拉起隔离 vLLM + PrefSched 网关，流式回放 Trace 并生成可追溯产物。"""
-
 from __future__ import annotations
 
 import argparse

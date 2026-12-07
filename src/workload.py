@@ -1,5 +1,3 @@
-"""可复现负载生成器：基于 HotpotQA（共享上下文）、ShareGPT_V3（冷背景请求）与 BurstGPT（真实到达分布）。"""
-
 from __future__ import annotations
 
 import csv

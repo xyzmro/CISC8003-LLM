@@ -1,4 +1,3 @@
-# Phase 3 标定 V3：高负载计算+缓存双重受压（D=28 长文档 × QPS=16.0 × 合理窗口 W=10 / 自适应 9..16）
 suite_id: pilot_v3
 phase: 03_pilot_and_calibration
 research_question: RQ1-RQ3

@@ -1,5 +1,3 @@
-"""Phase 1 环境与 GPU sm_120 / vLLM 冒烟检查脚本。"""
-
 from __future__ import annotations
 
 import json

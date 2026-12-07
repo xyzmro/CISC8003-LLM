@@ -1,1 +1,1 @@
-"""CISC8003 PrefSched package."""
+"""PrefSched package."""

@@ -1,5 +1,3 @@
-"""Phase 2 核心组件单元测试：负载生成器、前缀块哈希/影子 LRU、调度策略与流式代理。"""
-
 from __future__ import annotations
 
 import asyncio

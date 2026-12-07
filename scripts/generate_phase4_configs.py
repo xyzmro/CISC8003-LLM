@@ -1,5 +1,3 @@
-"""生成 Phase 4 全套实验配置（E1 负载扫频、E2 工作集抖动悬崖、E3 消融与退化边界、E4 突发性/尺度/多随机种子）。"""
-
 from __future__ import annotations
 
 from pathlib import Path

@@ -1,5 +1,3 @@
-"""内容驱动的块对齐前缀指纹提取与影子 LRU KV 驻留追踪器。"""
-
 from __future__ import annotations
 
 import hashlib

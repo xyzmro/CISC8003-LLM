@@ -1,5 +1,3 @@
-"""Phase 1 vLLM V1 离线/在线冒烟测试脚本：验证 sm_120、Gemma-3 Hybrid APC、Priority 调度与 /metrics 指标。"""
-
 from __future__ import annotations
 
 import argparse

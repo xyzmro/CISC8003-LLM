@@ -1,4 +1,3 @@
-# Phase 4 E5：跨模型架构对照 — Qwen/Qwen3-4B (标准全注意力 GQA, 4B) vs Gemma-3-4B (混合滑窗)
 suite_id: e5_qwen3_4b
 phase: 04_main_experiments
 research_question: RQ1-RQ3

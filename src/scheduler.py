@@ -1,5 +1,3 @@
-"""PrefSched 调度状态机与 FastAPI 异步网关代理。"""
-
 from __future__ import annotations
 
 import asyncio

@@ -1,5 +1,3 @@
-"""批量对比运行器：支持增量落盘、断点续跑（--skip-existing）与多维 sweep 元数据导出。"""
-
 from __future__ import annotations
 
 import argparse

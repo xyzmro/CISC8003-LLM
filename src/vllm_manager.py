@@ -1,5 +1,3 @@
-"""vLLM V1 服务生命周期管理、RTX 5090 显存预检与 Prometheus /metrics 采集。"""
-
 from __future__ import annotations
 
 import os

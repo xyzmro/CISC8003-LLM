@@ -1,5 +1,3 @@
-"""流式实验指标统计、分位计算、SLO Goodput 与公平性（Jain's Index）汇总。"""
-
 from __future__ import annotations
 
 import math

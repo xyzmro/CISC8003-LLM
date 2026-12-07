@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Generate publication-quality vector PDF figures (and PNG previews) for Phase 5 / ACM paper.
 
-All numbers are loaded directly from:
-  - /home/xyz/CISC8003/results/phase4_master_results.csv
-  - /home/xyz/CISC8003/results/<exp_id>/metrics_summary.json
-  - /home/xyz/CISC8003/results/<exp_id>/raw_records.jsonl
-"""
 
 from __future__ import annotations
 
